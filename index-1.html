@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ChecklistDulu — Siap Sebelum Mendaki</title>
+<meta name="theme-color" content="#2E7D32">
+<meta name="description" content="ChecklistDulu — checklist perlengkapan, logistik, estimasi berat carrier, dan catatan pendakian dalam satu aplikasi.">
+
+<!-- ============================================================
+     GOOGLE FONT: Poppins
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ==================================================================
+   1. DESIGN TOKENS — VARIABEL CSS
+================================================================== */
+:root{
+  --primary:#2E7D32;
+  --primary-dark:#1E5E22;
+  --secondary:#4CAF50;
+  --accent:#81C784;
+  --danger:#E53935;
+  --warning:#FFC107;
+  --success:#43A047;
+
+  --bg-0:#FBFDFB;
+  --bg-1:#EAF6EC;
+  --bg-2:#E4EFE6;
+  --ink-900:#0F2113;
+  --ink-700:#2B3B2E;
+  --ink-500:#5B6B5D;
+  --ink-300:#93A196;
+
+  --glass-bg: rgba(255,255,255,0.55);
+  --glass-border: rgba(255,255,255,0.65);
+  --glass-blur: 18px;
+
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+
+  --shadow-soft: 0 8px 30px rgba(20,60,30,0.09);
+  --shadow-card: 0 4px 18px rgba(20,60,30,0.08);
+  --shadow-float: 0 14px 40px rgba(20,60,30,0.16);
+
+  --font-display:'Poppins',sans-serif;
+  --font-body:'Poppins',sans-serif;
+
+  --nav-h:72px;
+  --header-h:64px;
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"]{
+  --bg-0:#0D1611;
+  --bg-1:#0F1A13;
+  --bg-2:#132018;
+  --ink-900:#EAF6EC;
+  --ink-700:#CBDBCE;
+  --ink-500:#8FA592;
+  --ink-300:#516255;
+  --glass-bg: rgba(20,32,24,0.55);
+  --glass-border: rgba(255,255,255,0.08);
+  --shadow-soft: 0 8px 30px rgba(0,0,0,0.35);
+  --shadow-card: 0 4px 18px rgba(0,0,0,0.3);
+  --shadow-float: 0 14px 40px rgba(0,0,0,0.45);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink-900);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--bg-1), transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, var(--bg-2), transparent 55%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+  min-height:100vh;
+  transition:background .4s ease, color .3s ease;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-display); margin:0; letter-spacing:-0.02em;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+a{text-decoration:none; color:inherit;}
+::selection{background:var(--accent); color:#fff;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--accent); border-radius:10px;}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+
+/* Focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline:3px solid var(--secondary);
+  outline-offset:2px;
+}
+
+/* ==================================================================
+   2. GLASS CARD / UTILITAS UMUM
+================================================================== */
+.glass{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+}
+.card{
+  padding:20px;
+  transition:var(--transition);
+}
+.card:hover{ transform:translateY(-3px) scale(1.01); box-shadow:var(--shadow-soft); }
+
+.btn{
+  border:none; border-radius:14px; padding:14px 22px; font-weight:600; font-size:15px;
+  display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  transition:var(--transition);
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{ background:linear-gradient(135deg, var(--secondary), var(--primary)); color:#fff; box-shadow:0 8px 20px rgba(46,125,50,.3);}
+.btn-primary:hover{ transform:translateY(-2px) scale(1.02); box-shadow:0 12px 26px rgba(46,125,50,.4);}
+.btn-ghost{ background:var(--glass-bg); border:1px solid var(--glass-border); color:var(--ink-900); }
+.btn-ghost:hover{ transform:translateY(-2px) scale(1.02); }
+.btn-danger{ background:rgba(229,57,53,.12); color:var(--danger); }
+.btn-sm{ padding:9px 14px; font-size:13px; border-radius:10px;}
+.btn-icon{ width:42px; height:42px; padding:0; border-radius:12px; background:var(--glass-bg); border:1px solid var(--glass-border); display:inline-flex; align-items:center; justify-content:center; font-size:18px;}
+.btn-icon:hover{ transform:scale(1.08); }
+.btn-block{ width:100%; }
+
+.pill{ padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; background:var(--glass-bg); border:1px solid var(--glass-border); }
+.pill.active{ background:var(--primary); color:#fff; }
+
+input[type=text],input[type=tel],input[type=date],input[type=number],select,textarea{
+  width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--glass-border);
+  background:rgba(255,255,255,0.6); color:var(--ink-900); font-family:inherit; font-size:14.5px;
+  transition:var(--transition);
+}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{ background:rgba(255,255,255,0.06); }
+input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--secondary); box-shadow:0 0 0 4px rgba(76,175,80,.18); }
+label.field-label{ font-size:12.5px; font-weight:600; color:var(--ink-500); margin-bottom:6px; display:block; }
+.field{ margin-bottom:16px; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:520px){ .field-row{grid-template-columns:1fr;} }
+
+.progress-track{ height:10px; border-radius:999px; background:rgba(0,0,0,.06); overflow:hidden; }
+[data-theme="dark"] .progress-track{ background:rgba(255,255,255,.08); }
+.progress-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg, var(--secondary), var(--primary)); transition:width .6s cubic-bezier(.4,0,.2,1); }
+
+.fade-in{ animation:fadeIn .5s ease both; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.float-anim{ animation:floaty 5s ease-in-out infinite; }
+@keyframes floaty{ 0%,100%{transform:translateY(0px);} 50%{transform:translateY(-14px);} }
+
+/* ==================================================================
+   3. SPLASH SCREEN
+================================================================== */
+#splash{
+  position:fixed; inset:0; z-index:9999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  background:linear-gradient(160deg, var(--primary), var(--primary-dark));
+  color:#fff;
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#splash.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+#splash .logo-mark{ font-size:52px; animation:floaty 2.4s ease-in-out infinite; }
+#splash h1{ font-size:22px; font-weight:700; }
+#splash .spinner{
+  width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.3); border-top-color:#fff;
+  animation:spin 0.9s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ==================================================================
+   4. TOP NAV (landing) & APP HEADER
+================================================================== */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 22px; max-width:1180px; margin:0 auto;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; }
+.brand .mark{ font-size:24px; }
+.brand span{ background:linear-gradient(120deg, var(--primary), var(--secondary)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+.app-header{
+  position:sticky; top:0; z-index:40; height:var(--header-h);
+  display:flex; align-items:center; gap:12px; padding:0 18px;
+  background:var(--glass-bg); backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
+  border-bottom:1px solid var(--glass-border);
+}
+.app-header h2{ font-size:17px; flex:1; }
+.app-header .btn-icon{ flex-shrink:0; }
+
+/* ==================================================================
+   5. HERO / LANDING
+================================================================== */
+.app-shell{ max-width:1180px; margin:0 auto; padding:0 22px 40px; }
+.hero{
+  display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center;
+  padding:40px 0 60px;
+}
+@media (max-width:900px){ .hero{ grid-template-columns:1fr; } }
+.hero-eyebrow{ display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; margin-bottom:18px; font-size:13px; font-weight:600; color:var(--primary-dark); }
+.hero h1{ font-size:clamp(30px,5vw,48px); line-height:1.1; font-weight:800; margin-bottom:16px; color:var(--ink-900); }
+.hero p.sub{ font-size:16.5px; color:var(--ink-500); line-height:1.6; max-width:480px; margin-bottom:26px; }
+.hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:28px; }
+.hero-visual{ position:relative; height:420px; border-radius:28px; overflow:hidden; }
+.mountain-scene{ position:absolute; inset:0; }
+.mountain-scene svg{ position:absolute; bottom:0; width:100%; height:auto; }
+.fog{ position:absolute; left:0; right:0; height:120px; background:linear-gradient(180deg, transparent, rgba(255,255,255,.55)); filter:blur(6px); animation:fogdrift 10s ease-in-out infinite alternate; }
+@keyframes fogdrift{ from{ transform:translateX(-3%);} to{ transform:translateX(3%);} }
+.scroll-indicator{ display:flex; justify-content:center; margin-top:10px; }
+.scroll-indicator .chev{ animation:bounce 1.8s infinite; font-size:22px; color:var(--ink-500); }
+@keyframes bounce{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+
+.quick-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+.quick-grid .qi{ text-align:center; padding:14px 8px; font-size:12.5px; font-weight:600; color:var(--ink-700); }
+.quick-grid .qi .em{ font-size:22px; display:block; margin-bottom:6px; }
+
+/* FEATURES */
+.section-title{ text-align:center; margin:10px 0 34px; }
+.section-title h2{ font-size:clamp(24px,3.6vw,34px); font-weight:800; }
+.section-title p{ color:var(--ink-500); margin-top:10px; }
+.feature-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:60px; }
+@media (max-width:980px){ .feature-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px){ .feature-grid{ grid-template-columns:1fr; } }
+.feature-card{ text-align:left; }
+.feature-card .em{ font-size:26px; display:block; margin-bottom:10px; }
+.feature-card h3{ font-size:15.5px; margin-bottom:6px; }
+.feature-card p{ font-size:13px; color:var(--ink-500); line-height:1.5; }
+
+.bonus-strip{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:40px 0 10px; }
+@media (max-width:900px){ .bonus-strip{ grid-template-columns:repeat(2,1fr);} }
+.bonus-strip .bcard{ text-align:center; padding:22px 14px; }
+.bonus-strip .em{ font-size:28px; display:block; margin-bottom:10px; }
+.bonus-strip h4{ font-size:14px; margin-bottom:5px; }
+.bonus-strip p{ font-size:12px; color:var(--ink-500); }
+
+/* ==================================================================
+   6. APP VIEWS (SPA)
+================================================================== */
+#app-views{ display:none; min-height:100vh; padding-bottom:calc(var(--nav-h) + 20px); }
+#app-views.active{ display:block; }
+#landing.hidden{ display:none; }
+.view{ display:none; max-width:760px; margin:0 auto; padding:18px 16px 30px; }
+.view.active{ display:block; }
+
+.stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.stat-box{ padding:16px; text-align:center; }
+.stat-box .num{ font-size:22px; font-weight:800; }
+.stat-box .lbl{ font-size:12px; color:var(--ink-500); margin-top:2px; }
+
+.list-row{
+  display:flex; align-items:center; gap:14px; padding:16px; margin-bottom:12px; cursor:pointer;
+}
+.list-row .em-badge{ width:44px; height:44px; border-radius:12px; background:var(--bg-1); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+[data-theme="dark"] .list-row .em-badge{ background:rgba(255,255,255,.06); }
+.list-row .rinfo{ flex:1; min-width:0; }
+.list-row .rinfo h4{ font-size:14.5px; margin-bottom:6px; }
+.list-row .rinfo .meta{ font-size:12px; color:var(--ink-500); display:flex; justify-content:space-between; margin-bottom:6px;}
+.list-row .chev{ color:var(--ink-300); font-size:18px; }
+
+.item-row{
+  display:flex; align-items:center; gap:12px; padding:13px 14px; margin-bottom:9px; border-radius:14px;
+  background:var(--glass-bg); border:1px solid var(--glass-border);
+  transition:var(--transition);
+}
+.item-row.dragging{ opacity:.4; }
+.item-row .drag-handle{ cursor:grab; color:var(--ink-300); font-size:15px; padding:0 2px; }
+.check-box{ width:24px; height:24px; border-radius:8px; border:2px solid var(--accent); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:var(--transition); font-size:14px; color:#fff; }
+.check-box.checked{ background:var(--success); border-color:var(--success); }
+.item-row .name{ flex:1; font-size:14.5px; }
+.item-row.checked .name{ text-decoration:line-through; color:var(--ink-300); }
+.item-row .wt{ font-size:12.5px; color:var(--ink-500); width:64px; text-align:right; flex-shrink:0; }
+.item-row .row-actions{ display:flex; gap:4px; }
+.item-row .row-actions button{ background:none; border:none; font-size:15px; color:var(--ink-300); padding:4px; }
+.item-row .row-actions button:hover{ color:var(--danger); }
+
+.search-bar{ display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:16px; }
+.search-bar input{ border:none; background:none; padding:4px; }
+.search-bar input:focus{ box-shadow:none; }
+
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:60; height:var(--nav-h);
+  display:flex; align-items:center; justify-content:space-around;
+  background:var(--glass-bg); backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
+  border-top:1px solid var(--glass-border);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-item{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; color:var(--ink-500); font-weight:600; background:none; border:none; padding:6px 10px; }
+.nav-item .ic{ font-size:19px; }
+.nav-item.active{ color:var(--primary); }
+.nav-fab{
+  width:56px; height:56px; border-radius:18px; background:linear-gradient(135deg, var(--secondary), var(--primary)); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 10px 24px rgba(46,125,50,.4);
+  margin-top:-28px; border:4px solid var(--bg-0); transition:var(--transition);
+}
+.nav-fab:hover{ transform:scale(1.08) rotate(90deg); }
+
+/* Weight gauge */
+.gauge{ height:14px; border-radius:999px; background:rgba(0,0,0,.06); overflow:hidden; margin:10px 0; position:relative; }
+[data-theme="dark"] .gauge{ background:rgba(255,255,255,.08); }
+.gauge-fill{ height:100%; border-radius:999px; transition:width .6s ease, background .3s ease; }
+.badge-status{ font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; }
+.badge-status.green{ background:rgba(67,160,71,.14); color:var(--success); }
+.badge-status.yellow{ background:rgba(255,193,7,.18); color:#8a6500; }
+.badge-status.red{ background:rgba(229,57,53,.14); color:var(--danger); }
+
+/* Donut chart (statistik) */
+.donut-wrap{ display:flex; align-items:center; justify-content:center; padding:10px 0; }
+.donut{ position:relative; width:180px; height:180px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.donut .center{ position:absolute; text-align:center; }
+.donut .center .pct{ font-size:30px; font-weight:800; }
+.donut .center .lbl{ font-size:11.5px; color:var(--ink-500); }
+
+.mini-chart{ display:flex; align-items:flex-end; gap:6px; height:90px; padding:10px 0; }
+.mini-chart .bar{ flex:1; background:linear-gradient(180deg, var(--accent), var(--primary)); border-radius:6px 6px 2px 2px; transition:height .5s ease; min-height:4px; }
+
+/* Category collapsible header */
+.cat-header{ display:flex; align-items:center; gap:12px; padding:14px 4px; cursor:pointer; }
+.cat-header .arrow{ transition:transform .25s ease; margin-left:auto; color:var(--ink-300); }
+.cat-header.open .arrow{ transform:rotate(90deg); }
+.cat-body{ max-height:0; overflow:hidden; transition:max-height .35s ease; }
+.cat-body.open{ max-height:3000px; }
+
+/* Toast */
+#toast-wrap{ position:fixed; bottom:calc(var(--nav-h) + 16px); left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:200; pointer-events:none; }
+.toast{
+  pointer-events:auto; display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:14px;
+  background:rgba(20,30,22,.92); color:#fff; font-size:13.5px; box-shadow:var(--shadow-float);
+  animation:toastIn .3s ease both; max-width:90vw;
+}
+[data-theme="dark"] .toast{ background:rgba(240,250,242,.92); color:#0F2113; }
+.toast button{ background:none; border:none; color:var(--accent); font-weight:700; font-size:12.5px; }
+@keyframes toastIn{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+.toast.leaving{ animation:toastOut .25s ease both; }
+@keyframes toastOut{ to{ opacity:0; transform:translateY(8px); } }
+
+/* Back to top */
+#back-to-top{ position:fixed; right:20px; bottom:calc(var(--nav-h) + 20px); z-index:70; opacity:0; pointer-events:none; transition:var(--transition); }
+#back-to-top.show{ opacity:1; pointer-events:auto; }
+
+/* Command palette */
+#cmdk-overlay{ position:fixed; inset:0; background:rgba(10,20,12,.45); backdrop-filter:blur(4px); z-index:500; display:none; align-items:flex-start; justify-content:center; padding-top:12vh; }
+#cmdk-overlay.show{ display:flex; }
+#cmdk-box{ width:min(560px,92vw); max-height:60vh; overflow:auto; padding:0; }
+#cmdk-input{ width:100%; border:none; border-bottom:1px solid var(--glass-border); padding:18px 20px; font-size:16px; background:none; border-radius:0; }
+#cmdk-input:focus{ box-shadow:none; }
+.cmdk-item{ padding:13px 20px; font-size:14px; display:flex; gap:12px; align-items:center; cursor:pointer; }
+.cmdk-item:hover, .cmdk-item.sel{ background:rgba(76,175,80,.12); }
+
+/* Modal */
+.modal-overlay{ position:fixed; inset:0; background:rgba(10,20,12,.45); backdrop-filter:blur(4px); z-index:400; display:none; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.show{ display:flex; }
+.modal-box{ width:min(440px,100%); padding:24px; max-height:85vh; overflow:auto; }
+.modal-box h3{ font-size:17px; margin-bottom:16px; }
+.modal-actions{ display:flex; gap:10px; margin-top:18px; }
+.modal-actions .btn{ flex:1; }
+
+/* Confetti */
+#confetti-canvas{ position:fixed; inset:0; pointer-events:none; z-index:600; }
+
+/* Congrats banner */
+.congrats{ text-align:center; padding:34px 20px; }
+.congrats .em{ font-size:48px; margin-bottom:10px; }
+.congrats h3{ font-size:19px; margin-bottom:10px; }
+.congrats p{ font-size:13.5px; color:var(--ink-500); line-height:1.6; }
+
+footer.site-footer{ text-align:center; padding:30px 0; color:var(--ink-500); font-size:12.5px; }
+
+.empty-state{ text-align:center; padding:40px 16px; color:var(--ink-500); }
+.empty-state .em{ font-size:34px; display:block; margin-bottom:10px; }
+
+@media print{
+  .bottom-nav, #back-to-top, .app-header .btn-icon, #splash, #cmdk-overlay, #toast-wrap{ display:none !important; }
+  body{ background:#fff !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SPLASH SCREEN
+============================================================ -->
+<div id="splash">
+  <div class="logo-mark">🏔️</div>
+  <h1>ChecklistDulu</h1>
+  <div class="spinner"></div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast-wrap"></div>
+
+<!-- ============================================================
+     LANDING PAGE
+============================================================ -->
+<div id="landing">
+  <div class="topbar">
+    <div class="brand"><span class="mark">🏔️</span><span>ChecklistDulu</span></div>
+    <button class="btn-icon" id="landing-theme-btn" aria-label="Ganti tema" title="Mode Gelap">🌙</button>
+  </div>
+
+  <div class="app-shell">
+    <section class="hero">
+      <div class="fade-in">
+        <div class="hero-eyebrow glass" style="padding:7px 14px;">🎒 Untuk pendaki pemula & profesional</div>
+        <h1>Pastikan Semua Siap Sebelum Mendaki.</h1>
+        <p class="sub">Checklist perlengkapan, logistik, estimasi kebutuhan, dan pencatatan perjalanan dalam satu aplikasi. Semua data tersimpan otomatis di perangkatmu.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-mulai">🚀 Mulai Checklist</button>
+          <button class="btn btn-ghost glass" id="btn-demo">▶ Lihat Demo</button>
+        </div>
+        <div class="glass card">
+          <div class="quick-grid">
+            <div class="qi"><span class="em">📋</span>Checklist Peralatan</div>
+            <div class="qi"><span class="em">🍜</span>Checklist Logistik</div>
+            <div class="qi"><span class="em">🥾</span>Estimasi Pendakian</div>
+            <div class="qi"><span class="em">🎒</span>Auto Save &amp; Backup</div>
+            <div class="qi"><span class="em">📄</span>Export PDF / JSON</div>
+            <div class="qi"><span class="em">📱</span>Offline &amp; PWA</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual glass float-anim">
+        <div class="mountain-scene">
+          <svg viewBox="0 0 500 420" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="500" height="420" fill="url(#skyGrad)"/>
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#eaf7ec"/>
+                <stop offset="100%" stop-color="#cfeed4"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,420 90,190 170,300 240,150 330,320 420,180 500,420" fill="#9fd0a8" opacity="0.55"/>
+            <polygon points="0,420 60,260 150,340 260,210 380,360 500,260 500,420" fill="#5c9e66" opacity="0.75"/>
+            <polygon points="0,420 120,300 220,380 320,270 420,400 500,320 500,420" fill="#2E7D32"/>
+            <circle cx="410" cy="90" r="34" fill="#ffe9a8" opacity=".9"/>
+          </svg>
+          <div class="fog"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="scroll-indicator"><span class="chev">⌄</span></div>
+
+    <section id="fitur" style="margin-top:50px;">
+      <div class="section-title">
+        <h2>Semua yang kamu butuhkan, satu aplikasi</h2>
+        <p>Dirancang untuk pendaki pemula, profesional, komunitas, dan open trip organizer.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="glass card feature-card"><span class="em">✅</span><h3>Checklist Peralatan</h3><p>Kategori lengkap: tas, shelter, memasak, pakaian, elektronik, navigasi, P3K.</p></div>
+        <div class="glass card feature-card"><span class="em">🍜</span><h3>Checklist Logistik</h3><p>Hitung kebutuhan logistik otomatis berdasarkan jumlah hari dan pendaki.</p></div>
+        <div class="glass card feature-card"><span class="em">🥾</span><h3>Estimasi Pendakian</h3><p>Jumlah hari dan malam terhitung otomatis dari tanggal berangkat & pulang.</p></div>
+        <div class="glass card feature-card"><span class="em">🎒</span><h3>Berat Carrier</h3><p>Total berat vs batas aman berdasarkan berat badan dan jenis kelamin.</p></div>
+        <div class="glass card feature-card"><span class="em">📊</span><h3>Progress</h3><p>Pantau persentase checklist selesai secara real-time.</p></div>
+        <div class="glass card feature-card"><span class="em">💾</span><h3>Auto Save</h3><p>Semua perubahan tersimpan otomatis ke LocalStorage perangkatmu.</p></div>
+        <div class="glass card feature-card"><span class="em">📄</span><h3>Export PDF</h3><p>Cetak atau simpan checklist dalam format siap-print.</p></div>
+        <div class="glass card feature-card"><span class="em">📱</span><h3>Responsive</h3><p>Nyaman digunakan di ponsel, tablet, maupun desktop.</p></div>
+        <div class="glass card feature-card"><span class="em">🌙</span><h3>Dark Mode</h3><p>Nyaman digunakan siang maupun malam hari di jalur pendakian.</p></div>
+      </div>
+
+      <div class="bonus-strip">
+        <div class="glass bcard"><span class="em">☁️</span><h4>Simpan Otomatis</h4><p>Semua data tersimpan otomatis di perangkat Anda.</p></div>
+        <div class="glass bcard"><span class="em">🗂️</span><h4>Export &amp; Import</h4><p>Backup data atau pindahkan ke perangkat lain.</p></div>
+        <div class="glass bcard"><span class="em">🌙</span><h4>Mode Gelap</h4><p>Nyaman digunakan siang maupun malam.</p></div>
+        <div class="glass bcard"><span class="em">📶</span><h4>PWA Ready</h4><p>Install aplikasi ke HP dan gunakan offline kapan saja.</p></div>
+        <div class="glass bcard"><span class="em">🔒</span><h4>100% Privasi</h4><p>Data hanya tersimpan di perangkat Anda.</p></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">🌿 ChecklistDulu — Tetap jaga alam, bawa turun sampahmu, utamakan keselamatan.</footer>
+  </div>
+</div>
+
+<!-- ============================================================
+     APLIKASI (SPA VIEWS)
+============================================================ -->
+<div id="app-views">
+
+  <!-- ============ DASHBOARD ============ -->
+  <div class="view" id="view-dashboard">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon" id="btn-back-landing" aria-label="Kembali">←</button>
+      <h2>ChecklistDulu</h2>
+      <button class="btn-icon" id="btn-theme">🌙</button>
+      <button class="btn-icon" id="btn-cmdk-open" title="Command Palette (Ctrl+K)">⌘</button>
+    </div>
+    <div style="padding-top:18px;">
+      <h3 style="font-size:19px;">Halo, <span id="dash-nama">Pendaki</span>! 👋</h3>
+      <p id="dash-greeting" style="color:var(--ink-500); font-size:13.5px; margin-top:4px;">Yuk mulai lengkapi perjalananmu.</p>
+
+      <div class="glass card fade-in" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 id="dash-trip-title" style="font-size:15.5px;">Belum ada trip</h4>
+          <button class="btn btn-sm btn-ghost" id="btn-edit-profil">✏ Ubah</button>
+        </div>
+        <p id="dash-trip-sub" style="font-size:13px; color:var(--ink-500); margin-top:6px;">Isi data pendakian di menu Profil</p>
+        <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--ink-500);">
+          <span id="dash-trip-dates">—</span>
+          <span class="pill" id="dash-trip-days">0 Hari</span>
+          <span class="pill" id="dash-trip-people">0 Pendaki</span>
+        </div>
+      </div>
+
+      <div class="glass card fade-in" style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between;"><h4 style="font-size:15px;">Progress Checklist</h4><strong id="dash-pct">0%</strong></div>
+        <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="dash-progress-fill" style="width:0%"></div></div>
+        <div class="stat-grid" style="margin-top:16px;">
+          <div><div class="num" style="font-size:18px; font-weight:800;" id="dash-total">0</div><div class="lbl" style="font-size:11.5px;color:var(--ink-500);">Total Item</div></div>
+          <div><div class="num" style="font-size:18px; font-weight:800; color:var(--success);" id="dash-done">0</div><div class="lbl" style="font-size:11.5px;color:var(--ink-500);">Selesai</div></div>
+          <div><div class="num" style="font-size:18px; font-weight:800; color:var(--danger);" id="dash-remain">0</div><div class="lbl" style="font-size:11.5px;color:var(--ink-500);">Belum</div></div>
+        </div>
+      </div>
+
+      <div class="glass card fade-in" style="margin-top:14px;">
+        <h4 style="font-size:15px;">Estimasi Berat Carrier</h4>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px;">
+          <div><span style="font-size:24px; font-weight:800;" id="dash-weight">0 kg</span></div>
+          <span class="badge-status green" id="dash-weight-badge">Aman</span>
+        </div>
+        <p style="font-size:12px; color:var(--ink-500); margin-top:4px;">Maksimal <span id="dash-weight-max">0 kg</span> (berdasarkan berat badan)</p>
+        <div class="gauge"><div class="gauge-fill" id="dash-gauge-fill" style="width:0%; background:var(--success);"></div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px;">
+        <button class="glass card btn-nav-quick" data-target="checklist" style="text-align:center; padding:14px 6px;"><div style="font-size:20px;">🎒</div><div style="font-size:11px; margin-top:6px; font-weight:600;">Peralatan</div></button>
+        <button class="glass card btn-nav-quick" data-target="logistik" style="text-align:center; padding:14px 6px;"><div style="font-size:20px;">🍜</div><div style="font-size:11px; margin-top:6px; font-weight:600;">Logistik</div></button>
+        <button class="glass card btn-nav-quick" data-target="catatan" style="text-align:center; padding:14px 6px;"><div style="font-size:20px;">📝</div><div style="font-size:11px; margin-top:6px; font-weight:600;">Catatan</div></button>
+        <button class="glass card btn-nav-quick" data-target="statistik" style="text-align:center; padding:14px 6px;"><div style="font-size:20px;">📊</div><div style="font-size:11px; margin-top:6px; font-weight:600;">Statistik</div></button>
+      </div>
+
+      <h4 style="font-size:14px; margin-top:22px; margin-bottom:10px; color:var(--ink-500);">Quick Action</h4>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="qa-tambah">+ Tambah Item</button>
+        <button class="btn btn-ghost glass btn-sm" id="qa-import">⬇ Import JSON</button>
+        <button class="btn btn-ghost glass btn-sm" id="qa-export-pdf">🖨 Export PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHECKLIST — DAFTAR KATEGORI ============ -->
+  <div class="view" id="view-checklist">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon nav-view-back" data-target="dashboard">←</button>
+      <h2>Checklist Peralatan</h2>
+      <button class="btn-icon" id="btn-search-toggle">🔎</button>
+      <button class="btn-icon" id="btn-quick-check-all" title="Centang Semua">✅</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="search-bar glass" id="search-bar-wrap" style="display:none;">
+        <span>🔎</span><input type="text" id="global-search" placeholder="Cari perlengkapan...">
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="pill active" data-filter="semua">Semua</button>
+        <button class="pill" data-filter="belum">Belum Dicentang</button>
+        <button class="pill" data-filter="selesai">Selesai</button>
+      </div>
+      <div id="cat-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ CHECKLIST — DETAIL KATEGORI ============ -->
+  <div class="view" id="view-cat-detail">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon" id="btn-back-catlist">←</button>
+      <h2 id="cat-detail-title">Kategori</h2>
+      <button class="btn-icon" id="btn-cat-reset" title="Reset kategori">↺</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="glass card">
+        <div style="display:flex; justify-content:space-between;"><span id="cat-detail-count" style="font-size:13px; color:var(--ink-500);">0/0 Item dicentang</span><strong id="cat-detail-pct">0%</strong></div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="cat-detail-fill" style="width:0%"></div></div>
+      </div>
+      <div id="cat-items" style="margin-top:16px;"></div>
+      <button class="btn btn-ghost glass btn-block" id="btn-add-item-detail" style="margin-top:6px;">+ Tambah Item</button>
+      <button class="btn btn-primary btn-block" id="btn-check-all-detail" style="margin-top:10px;">✓ Centang Semua Kategori Ini</button>
+      <div class="glass card" style="margin-top:16px; display:flex; justify-content:space-between; text-align:center;">
+        <div><div style="font-weight:800; font-size:16px;" id="cat-total-weight">0 kg</div><div style="font-size:11.5px; color:var(--ink-500);">Total Berat</div></div>
+        <div><div style="font-weight:800; font-size:16px;" id="cat-total-items">0 / 0</div><div style="font-size:11.5px; color:var(--ink-500);">Total Item</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOGISTIK ============ -->
+  <div class="view" id="view-logistik">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon nav-view-back" data-target="dashboard">←</button>
+      <h2>Logistik</h2>
+      <button class="btn-icon" id="btn-logistik-recalc" title="Hitung ulang">🔄</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="glass card">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Informasi Dasar</h4>
+        <div class="field-row">
+          <div><label class="field-label">Lama Pendakian</label><div id="logi-days" style="font-weight:700; font-size:15px;">0 Hari 0 Malam</div></div>
+          <div><label class="field-label">Jumlah Pendaki</label><div id="logi-people" style="font-weight:700; font-size:15px;">0 Orang</div></div>
+        </div>
+      </div>
+      <div class="glass card" style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h4 style="font-size:14.5px;">Rekomendasi Logistik</h4>
+        </div>
+        <p style="font-size:12px; color:var(--ink-500); margin-bottom:10px;">Dihitung otomatis berdasarkan lama pendakian dan jumlah pendaki.</p>
+        <div id="logi-list"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-add-logi" style="margin-top:14px;">+ Tambah Logistik</button>
+    </div>
+  </div>
+
+  <!-- ============ CATATAN ============ -->
+  <div class="view" id="view-catatan">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon nav-view-back" data-target="dashboard">←</button>
+      <h2>Catatan Perjalanan</h2>
+      <button class="btn-icon" id="btn-save-notes">💾</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="glass card">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Kontak Penting</h4>
+        <div class="field"><label class="field-label">Nomor Basecamp</label><input type="tel" id="note-basecamp" placeholder="08xxxxxxxxxx"></div>
+        <div class="field"><label class="field-label">Nomor SAR</label><input type="tel" id="note-sar" placeholder="115 / nomor SAR setempat"></div>
+        <div class="field" style="margin-bottom:0;"><label class="field-label">Nomor Teman / Keluarga</label><input type="tel" id="note-teman" placeholder="08xxxxxxxxxx"></div>
+      </div>
+      <div class="glass card" style="margin-top:14px;">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Catatan Perjalanan</h4>
+        <textarea id="note-catatan" rows="5" placeholder="Tulis rencana, titik rawan, rest area, dsb."></textarea>
+      </div>
+      <div class="glass card" style="margin-top:14px;">
+        <h4 style="font-size:14.5px; margin-bottom:10px;">✅ Checklist Sebelum Berangkat</h4>
+        <div id="pre-departure-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STATISTIK ============ -->
+  <div class="view" id="view-statistik">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon nav-view-back" data-target="dashboard">←</button>
+      <h2>Statistik</h2>
+      <button class="btn-icon" id="btn-stat-export">📄</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="glass card">
+        <div class="donut-wrap">
+          <div class="donut" id="stat-donut">
+            <div class="center"><div class="pct" id="stat-pct">0%</div><div class="lbl">Checklist Selesai</div></div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center; gap:20px; font-size:12.5px; margin-top:6px;">
+          <span>🟢 Selesai <strong id="stat-done-n">0</strong></span>
+          <span>🟠 Belum <strong id="stat-remain-n">0</strong></span>
+        </div>
+      </div>
+      <div class="stat-grid" style="margin-top:14px;">
+        <div class="glass card" style="text-align:center;"><div style="font-weight:800; font-size:19px;" id="stat-weight">0 kg</div><div style="font-size:12px; color:var(--ink-500);">Estimasi Berat</div></div>
+        <div class="glass card" style="text-align:center;"><div style="font-weight:800; font-size:19px;" id="stat-max">0 kg</div><div style="font-size:12px; color:var(--ink-500);">Target Maksimal</div></div>
+      </div>
+      <div class="glass card" style="margin-top:14px;">
+        <h4 style="font-size:14.5px; margin-bottom:6px;">Progress per Kategori</h4>
+        <div id="stat-cat-bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROFIL / FORM PERJALANAN ============ -->
+  <div class="view" id="view-profil">
+    <div class="app-header glass" style="border-radius:0;">
+      <button class="btn-icon nav-view-back" data-target="dashboard">←</button>
+      <h2>Profil &amp; Data Pendakian</h2>
+      <button class="btn-icon" id="btn-save-profil">💾</button>
+    </div>
+    <div style="padding-top:16px;">
+      <div class="glass card">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Data Pendaki</h4>
+        <div class="field"><label class="field-label">Nama Pendaki</label><input type="text" id="p-nama" placeholder="Nama lengkap"></div>
+        <div class="field-row">
+          <div class="field"><label class="field-label">Nomor HP</label><input type="tel" id="p-hp" placeholder="08xxxxxxxxxx"></div>
+          <div class="field"><label class="field-label">Kontak Darurat</label><input type="tel" id="p-emergency" placeholder="08xxxxxxxxxx"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label class="field-label">Berat Badan (kg)</label><input type="number" id="p-berat-badan" placeholder="60"></div>
+          <div class="field"><label class="field-label">Jenis Kelamin</label>
+            <select id="p-gender"><option value="L">Laki-laki (20%)</option><option value="P">Perempuan (15%)</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="glass card" style="margin-top:14px;">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Data Pendakian</h4>
+        <div class="field"><label class="field-label">Gunung Tujuan</label><input type="text" id="p-gunung" placeholder="Cth: Gunung Prau"></div>
+        <div class="field"><label class="field-label">Jalur</label><input type="text" id="p-jalur" placeholder="Cth: Jalur Patak Banteng"></div>
+        <div class="field-row">
+          <div class="field"><label class="field-label">Tanggal Berangkat</label><input type="date" id="p-tgl-berangkat"></div>
+          <div class="field"><label class="field-label">Tanggal Pulang</label><input type="date" id="p-tgl-pulang"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label class="field-label">Jumlah Pendaki</label><input type="number" id="p-jumlah-pendaki" placeholder="1" min="1"></div>
+          <div class="field"><label class="field-label">Transportasi</label><input type="text" id="p-transportasi" placeholder="Cth: Mobil pribadi"></div>
+        </div>
+        <div class="field"><label class="field-label">Perkiraan Cuaca</label>
+          <select id="p-cuaca"><option value="cerah">☀ Cerah</option><option value="berawan">⛅ Berawan</option><option value="hujan">🌧 Hujan</option></select>
+        </div>
+        <label class="field-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="p-camping" style="width:auto;"> Rencana Camping (tambah otomatis kebutuhan shelter)
+        </label>
+        <div class="field" style="margin-top:14px; margin-bottom:0;"><label class="field-label">Catatan</label><textarea id="p-catatan" rows="3" placeholder="Catatan tambahan..."></textarea></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-simpan-profil" style="margin-top:16px;">💾 Simpan Data Pendakian</button>
+
+      <div class="glass card" style="margin-top:20px;">
+        <h4 style="font-size:14.5px; margin-bottom:12px;">Pengaturan &amp; Data</h4>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-ghost glass" id="btn-export-json">⬇ Export JSON</button>
+          <button class="btn btn-ghost glass" id="btn-import-json">⬆ Import JSON</button>
+          <button class="btn btn-ghost glass" id="btn-export-pdf-profil">🖨 Export / Print PDF</button>
+          <button class="btn btn-danger" id="btn-reset-all">🗑 Reset Semua Data</button>
+        </div>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none;">
+      </div>
+      <p style="text-align:center; font-size:11.5px; color:var(--ink-300); margin-top:14px;">ChecklistDulu v1.0 — Data 100% tersimpan lokal di perangkatmu.</p>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item" data-target="dashboard"><span class="ic">🏠</span>Dashboard</button>
+    <button class="nav-item" data-target="checklist"><span class="ic">📋</span>Checklist</button>
+    <button class="nav-fab" id="btn-fab">+</button>
+    <button class="nav-item" data-target="logistik"><span class="ic">🍜</span>Logistik</button>
+    <button class="nav-item" data-target="profil"><span class="ic">👤</span>Profil</button>
+  </nav>
+</div>
+
+<button id="back-to-top" class="btn-icon glass" aria-label="Kembali ke atas">↑</button>
+
+<!-- ============================================================
+     MODAL — Tambah / Edit Item
+============================================================ -->
+<div class="modal-overlay" id="modal-item">
+  <div class="glass modal-box">
+    <h3 id="modal-item-title">Tambah Item</h3>
+    <div class="field"><label class="field-label">Nama Item</label><input type="text" id="modal-item-name" placeholder="Cth: Sarung Tangan"></div>
+    <div class="field" style="margin-bottom:0;"><label class="field-label">Berat (kg)</label><input type="number" step="0.01" id="modal-item-weight" placeholder="0.2"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost glass" id="modal-item-cancel">Batal</button>
+      <button class="btn btn-primary" id="modal-item-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-logi">
+  <div class="glass modal-box">
+    <h3>Tambah Logistik</h3>
+    <div class="field"><label class="field-label">Nama Barang</label><input type="text" id="modal-logi-name" placeholder="Cth: Madu"></div>
+    <div class="field-row">
+      <div class="field"><label class="field-label">Jumlah</label><input type="number" step="0.01" id="modal-logi-qty" placeholder="1"></div>
+      <div class="field"><label class="field-label">Satuan</label><input type="text" id="modal-logi-unit" placeholder="pcs / kg / liter"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost glass" id="modal-logi-cancel">Batal</button>
+      <button class="btn btn-primary" id="modal-logi-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-congrats">
+  <div class="glass modal-box congrats">
+    <div class="em">🎉</div>
+    <h3>Selamat!</h3>
+    <p>Semua perlengkapan sudah siap.<br>Selamat mendaki.<br>Tetap jaga alam, bawa turun sampahmu, dan utamakan keselamatan.</p>
+    <button class="btn btn-primary btn-block" id="modal-congrats-close" style="margin-top:18px;">Siap Mendaki! 🏔️</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     COMMAND PALETTE (Ctrl+K)
+============================================================ -->
+<div id="cmdk-overlay">
+  <div class="glass" id="cmdk-box">
+    <input type="text" id="cmdk-input" placeholder="Ketik perintah... (cth: dashboard, dark mode, export)">
+    <div id="cmdk-list"></div>
+  </div>
+</div>
+
+<script>
+/* ==================================================================================
+   CHECKLISTDULU — APP LOGIC (Vanilla ES6)
+   Struktur:
+   1. State & Storage
+   2. Default Data
+   3. Util (toast, confetti, formatDate, dsb)
+   4. Routing / View switching
+   5. Renderers (dashboard, checklist, logistik, catatan, statistik, profil)
+   6. Event Bindings
+   7. Command Palette
+   8. PWA (manifest + service worker via Blob)
+   9. Init
+================================================================================== */
+
+/* ---------------------------------------------------------------
+   1. STATE & STORAGE
+--------------------------------------------------------------- */
+const LS_KEYS = {
+  trip:'cd_trip', checklist:'cd_checklist', logistik:'cd_logistik',
+  notes:'cd_notes', theme:'cd_theme', backup:'cd_backup', predep:'cd_predep'
+};
+
+function loadLS(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ console.warn('LS load error', key, e); return fallback; }
+}
+function saveLS(key, value){
+  try{
+    localStorage.setItem(key, JSON.stringify(value));
+    autoBackup();
+  }catch(e){ console.warn('LS save error', key, e); toast('Gagal menyimpan data (storage penuh?)'); }
+}
+function autoBackup(){
+  try{
+    const snapshot = {
+      trip: state.trip, checklist: state.checklist, logistik: state.logistik,
+      notes: state.notes, ts: Date.now()
+    };
+    localStorage.setItem(LS_KEYS.backup, JSON.stringify(snapshot));
+  }catch(e){ /* silent */ }
+}
+
+/* ---------------------------------------------------------------
+   2. DEFAULT DATA
+--------------------------------------------------------------- */
+const CATEGORY_DEFS = [
+  { key:'tas', label:'Tas', emoji:'🎒', items:['Carrier','Rain Cover','Dry Bag','Trash Bag','Waist Bag','Daypack'] },
+  { key:'shelter', label:'Shelter', emoji:'🏕', items:['Tenda','Flysheet','Pasak','Matras','Sleeping Bag','Bantal','Emergency Blanket'] },
+  { key:'memasak', label:'Memasak', emoji:'🍳', items:['Kompor','Gas','Nesting','Panci','Wajan','Pisau','Sendok','Garpu','Spatula','Korek','Lap'] },
+  { key:'pakaian', label:'Pakaian', emoji:'👕', items:['Jaket','Base Layer','Kaos','Celana','Buff','Topi','Sarung Tangan','Jas Hujan','Kaos Kaki','Sepatu','Sandal'] },
+  { key:'elektronik', label:'Elektronik', emoji:'⚡', items:['Headlamp','Senter','Powerbank','Kabel','Charger','GPS','Smartwatch','HT','Baterai Cadangan'] },
+  { key:'navigasi', label:'Navigasi', emoji:'🧭', items:['Kompas','Peta','SIMAKSI','KTP','Dompet','Peluit','Multitool'] },
+  { key:'p3k', label:'P3K', emoji:'🩹', items:['Betadine','Plester','Perban','Obat Diare','Obat Flu','Obat Pribadi','Masker','Hand Sanitizer','Minyak Kayu Putih'] }
+];
+
+const DEFAULT_WEIGHTS = { 'Carrier':2.0,'Rain Cover':0.25,'Dry Bag':0.3,'Trash Bag':0.05,'Waist Bag':0.3,'Daypack':0.5,
+  'Tenda':2.5,'Flysheet':0.6,'Pasak':0.2,'Matras':0.4,'Sleeping Bag':1.0,'Bantal':0.3,'Emergency Blanket':0.1,
+  'Kompor':0.4,'Gas':0.3,'Nesting':0.5,'Panci':0.3,'Wajan':0.35,'Pisau':0.1,'Sendok':0.05,'Garpu':0.05,'Spatula':0.05,'Korek':0.02,'Lap':0.05,
+  'Jaket':0.6,'Base Layer':0.2,'Kaos':0.15,'Celana':0.3,'Buff':0.05,'Topi':0.1,'Sarung Tangan':0.1,'Jas Hujan':0.3,'Kaos Kaki':0.05,'Sepatu':0.8,'Sandal':0.3,
+  'Headlamp':0.15,'Senter':0.1,'Powerbank':0.35,'Kabel':0.05,'Charger':0.1,'GPS':0.15,'Smartwatch':0.05,'HT':0.25,'Baterai Cadangan':0.1,
+  'Kompas':0.1,'Peta':0.02,'SIMAKSI':0.01,'KTP':0.01,'Dompet':0.1,'Peluit':0.02,'Multitool':0.15,
+  'Betadine':0.05,'Plester':0.02,'Perban':0.05,'Obat Diare':0.02,'Obat Flu':0.02,'Obat Pribadi':0.05,'Masker':0.02,'Hand Sanitizer':0.1,'Minyak Kayu Putih':0.05 };
+
+function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function buildDefaultChecklist(){
+  const data = {};
+  CATEGORY_DEFS.forEach(cat=>{
+    data[cat.key] = cat.items.map((name,i)=>({
+      id:uid(), name, checked:false, weight: DEFAULT_WEIGHTS[name] || 0.1, order:i
+    }));
+  });
+  return data;
+}
+
+const LOGI_RULES = [
+  { name:'Air Mineral', perPersonPerDay:2, unit:'Liter', round:1 },
+  { name:'Beras', perPersonPerDay:0.25, unit:'kg', round:0.1 },
+  { name:'Mie Instan', perPersonPerDay:1, unit:'Bungkus', round:1 },
+  { name:'Telur', perPersonPerDay:1, unit:'Butir', round:1 },
+  { name:'Kopi', perPersonPerDay:1, unit:'Sachet', round:1 },
+  { name:'Teh', perPersonPerDay:1, unit:'Sachet', round:1 },
+  { name:'Gula', perPersonPerDay:0.05, unit:'kg', round:0.05 },
+  { name:'Sarden', perPersonPerDay:0.5, unit:'Kaleng', round:1 },
+  { name:'Abon', perPersonTotal:0.05, unit:'kg', round:0.05 },
+  { name:'Sosis', perPersonPerDay:2, unit:'Buah', round:1 },
+  { name:'Snack', perPersonPerDay:1, unit:'Bungkus', round:1 },
+  { name:'Coklat', perPersonTotal:1, unit:'Batang', round:1 },
+  { name:'Bumbu', fixedPerTrip:1, unit:'Paket', round:1 },
+  { name:'Minyak', perPersonTotal:0.1, unit:'Liter', round:0.1 },
+  { name:'Susu', perPersonPerDay:1, unit:'Sachet', round:1 },
+  { name:'Gas Kaleng Kecil', perGroupPerNDays:{n:3}, unit:'Kaleng', round:1 }
+];
+
+function roundTo(v, step){ return Math.ceil(v/step)*step; }
+
+function generateLogistik(days, people){
+  days = Math.max(days,1); people = Math.max(people,1);
+  return LOGI_RULES.map(rule=>{
+    let qty;
+    if(rule.perPersonPerDay!==undefined) qty = rule.perPersonPerDay * days * people;
+    else if(rule.perPersonTotal!==undefined) qty = rule.perPersonTotal * people;
+    else if(rule.fixedPerTrip!==undefined) qty = rule.fixedPerTrip;
+    else if(rule.perGroupPerNDays!==undefined) qty = Math.ceil(days / rule.perGroupPerNDays.n);
+    else qty = 0;
+    qty = roundTo(qty, rule.round||1);
+    qty = Math.round(qty*100)/100;
+    return { id:uid(), name:rule.name, qty, unit:rule.unit, checked:false };
+  });
+}
+
+/* ---------------------------------------------------------------
+   STATE
+--------------------------------------------------------------- */
+const state = {
+  trip: loadLS(LS_KEYS.trip, { nama:'', hp:'', emergency:'', beratBadan:60, gender:'L', gunung:'', jalur:'',
+    tglBerangkat:'', tglPulang:'', jumlahPendaki:1, transportasi:'', cuaca:'cerah', camping:false, catatan:'' }),
+  checklist: loadLS(LS_KEYS.checklist, buildDefaultChecklist()),
+  logistik: loadLS(LS_KEYS.logistik, generateLogistik(2,1)),
+  notes: loadLS(LS_KEYS.notes, { basecamp:'', sar:'', teman:'', catatan:'' }),
+  predep: loadLS(LS_KEYS.predep, ['Pastikan SIMAKSI & identitas dibawa','Cek ulang berat carrier','Konfirmasi ke basecamp / kontak darurat','Cek prakiraan cuaca terbaru','Isi penuh air minum']),
+  theme: loadLS(LS_KEYS.theme, 'light'),
+  currentView: 'dashboard',
+  currentCatKey: null,
+  filter: 'semua',
+  searchQuery: '',
+  catOpenState: {},
+  lastDeleted: null
+};
+
+function persistAll(){
+  saveLS(LS_KEYS.trip, state.trip);
+  saveLS(LS_KEYS.checklist, state.checklist);
+  saveLS(LS_KEYS.logistik, state.logistik);
+  saveLS(LS_KEYS.notes, state.notes);
+}
+
+/* ---------------------------------------------------------------
+   3. UTIL
+--------------------------------------------------------------- */
+function $(sel,ctx){ return (ctx||document).querySelector(sel); }
+function $all(sel,ctx){ return Array.from((ctx||document).querySelectorAll(sel)); }
+
+function toast(msg, actionLabel, actionFn, timeout){
+  const wrap = $('#toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span>${msg}</span>`;
+  if(actionLabel){
+    const btn = document.createElement('button');
+    btn.textContent = actionLabel;
+    btn.onclick = ()=>{ actionFn && actionFn(); dismiss(); };
+    el.appendChild(btn);
+  }
+  wrap.appendChild(el);
+  function dismiss(){
+    el.classList.add('leaving');
+    setTimeout(()=>el.remove(),250);
+  }
+  setTimeout(dismiss, timeout||3200);
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('id-ID',{ day:'2-digit', month:'short', year:'numeric' });
+}
+
+function calcDaysNights(start,end){
+  if(!start||!end) return {days:0,nights:0};
+  const s = new Date(start+'T00:00:00'), e = new Date(end+'T00:00:00');
+  let diff = Math.round((e-s)/86400000);
+  if(diff < 0) diff = 0;
+  const days = diff + 1;
+  const nights = diff;
+  return { days, nights };
+}
+
+/* Confetti (lightweight canvas) */
+function fireConfetti(){
+  const canvas = $('#confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const colors = ['#2E7D32','#4CAF50','#81C784','#FFC107','#43A047'];
+  const pieces = Array.from({length:140},()=>({
+    x: Math.random()*canvas.width, y: -20 - Math.random()*canvas.height*0.4,
+    r: 4+Math.random()*5, c: colors[Math.floor(Math.random()*colors.length)],
+    vy: 2+Math.random()*3, vx: -2+Math.random()*4, rot: Math.random()*360, vr: -6+Math.random()*12
+  }));
+  let frame=0;
+  function loop(){
+    frame++;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); ctx.restore();
+    });
+    if(frame<170) requestAnimationFrame(loop);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  loop();
+}
+
+/* ---------------------------------------------------------------
+   4. ROUTING
+--------------------------------------------------------------- */
+function goToApp(){
+  $('#landing').classList.add('hidden');
+  $('#app-views').classList.add('active');
+  showView('dashboard');
+}
+function backToLanding(){
+  $('#app-views').classList.remove('active');
+  $('#landing').classList.remove('hidden');
+}
+function showView(name){
+  $all('.view').forEach(v=>v.classList.remove('active'));
+  const target = $('#view-'+name);
+  if(target) target.classList.add('active');
+  state.currentView = name;
+  $all('.nav-item').forEach(n=> n.classList.toggle('active', n.dataset.target===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='dashboard') renderDashboard();
+  if(name==='checklist') renderChecklistCategories();
+  if(name==='logistik') renderLogistik();
+  if(name==='catatan') renderCatatan();
+  if(name==='statistik') renderStatistik();
+  if(name==='profil') renderProfilForm();
+}
+
+/* ---------------------------------------------------------------
+   5. RENDERERS
+--------------------------------------------------------------- */
+function allItemsFlat(){
+  let flat = [];
+  Object.keys(state.checklist).forEach(k=>{
+    state.checklist[k].forEach(it=> flat.push({...it, cat:k}));
+  });
+  return flat;
+}
+
+function computeChecklistStats(){
+  const flat = allItemsFlat();
+  const total = flat.length;
+  const done = flat.filter(i=>i.checked).length;
+  return { total, done, remain: total-done, pct: total? Math.round(done/total*100):0 };
+}
+
+function computeWeight(){
+  const flat = allItemsFlat();
+  const totalWeight = flat.reduce((s,i)=> s + (i.checked ? (Number(i.weight)||0) : 0), 0);
+  const bb = Number(state.trip.beratBadan)||0;
+  const pctBB = state.trip.gender==='P' ? 0.15 : 0.20;
+  const maxWeight = bb * pctBB;
+  let status='green';
+  if(maxWeight>0){
+    const ratio = totalWeight/maxWeight;
+    if(ratio>1) status='red'; else if(ratio>=0.9) status='yellow'; else status='green';
+  }
+  return { totalWeight: Math.round(totalWeight*100)/100, maxWeight: Math.round(maxWeight*100)/100, status };
+}
+
+function renderDashboard(){
+  const t = state.trip;
+  $('#dash-nama').textContent = t.nama || 'Pendaki';
+  const {days,nights} = calcDaysNights(t.tglBerangkat, t.tglPulang);
+  if(t.gunung){
+    $('#dash-trip-title').textContent = 'Trip ke ' + t.gunung;
+    $('#dash-trip-sub').textContent = (t.jalur? 'Jalur '+t.jalur : 'Belum ada jalur');
+  } else {
+    $('#dash-trip-title').textContent = 'Belum ada trip';
+    $('#dash-trip-sub').textContent = 'Isi data pendakian di menu Profil';
+  }
+  $('#dash-trip-dates').textContent = (t.tglBerangkat? fmtDate(t.tglBerangkat)+' – '+fmtDate(t.tglPulang) : '—');
+  $('#dash-trip-days').textContent = days ? `${days} Hari ${nights} Malam` : '0 Hari';
+  $('#dash-trip-people').textContent = (t.jumlahPendaki||0) + ' Pendaki';
+
+  const stats = computeChecklistStats();
+  $('#dash-pct').textContent = stats.pct+'%';
+  $('#dash-progress-fill').style.width = stats.pct+'%';
+  $('#dash-total').textContent = stats.total;
+  $('#dash-done').textContent = stats.done;
+  $('#dash-remain').textContent = stats.remain;
+
+  const w = computeWeight();
+  $('#dash-weight').textContent = w.totalWeight+' kg';
+  $('#dash-weight-max').textContent = w.maxWeight+' kg';
+  const badge = $('#dash-weight-badge');
+  badge.className = 'badge-status '+w.status;
+  badge.textContent = w.status==='green'?'Aman':(w.status==='yellow'?'Mendekati Batas':'Melebihi Batas');
+  const gfill = $('#dash-gauge-fill');
+  const pctW = w.maxWeight? Math.min(100, Math.round(w.totalWeight/w.maxWeight*100)) : 0;
+  gfill.style.width = pctW+'%';
+  gfill.style.background = w.status==='green'?'var(--success)':(w.status==='yellow'?'var(--warning)':'var(--danger)');
+
+  const greetings = ['Semua persiapan terlihat bagus!','Yuk cek ulang checklist-mu.','Jangan lupa cek prakiraan cuaca.','Siap-siap petualangan seru!'];
+  $('#dash-greeting').textContent = stats.pct===100 ? 'Semua sudah siap. Selamat mendaki! 🎉' : greetings[stats.total%greetings.length];
+
+  if(stats.total>0 && stats.pct===100){ celebrateIfNeeded(); }
+}
+
+let celebrated = false;
+function celebrateIfNeeded(){
+  if(celebrated) return;
+  celebrated = true;
+  fireConfetti();
+  $('#modal-congrats').classList.add('show');
+}
+
+function categoryStats(key){
+  const items = state.checklist[key]||[];
+  const total = items.length;
+  const done = items.filter(i=>i.checked).length;
+  const pct = total? Math.round(done/total*100):0;
+  const weight = items.reduce((s,i)=> s+(Number(i.weight)||0),0);
+  return {total,done,pct,weight};
+}
+
+function renderChecklistCategories(){
+  const wrap = $('#cat-list');
+  wrap.innerHTML='';
+  const q = state.searchQuery.trim().toLowerCase();
+
+  if(q){
+    // Global search mode: flatten & filter
+    const flat = allItemsFlat().filter(i=> i.name.toLowerCase().includes(q));
+    if(flat.length===0){
+      wrap.innerHTML = `<div class="empty-state"><span class="em">🔍</span>Tidak ada item ditemukan untuk "${escapeHtml(q)}"</div>`;
+      return;
+    }
+    flat.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'item-row'+(item.checked?' checked':'');
+      row.innerHTML = `<div class="check-box ${item.checked?'checked':''}">${item.checked?'✓':''}</div>
+        <span class="name">${escapeHtml(item.name)} <small style="color:var(--ink-300)">(${CATEGORY_DEFS.find(c=>c.key===item.cat)?.label||''})</small></span>
+        <span class="wt">${item.weight} kg</span>`;
+      row.querySelector('.check-box').onclick = ()=>{ toggleItemChecked(item.cat,item.id); renderChecklistCategories(); };
+      wrap.appendChild(row);
+    });
+    return;
+  }
+
+  CATEGORY_DEFS.forEach(cat=>{
+    const st = categoryStats(cat.key);
+    if(state.filter==='belum' && st.total-st.done===0) return;
+    if(state.filter==='selesai' && st.done===0) return;
+    const row = document.createElement('div');
+    row.className = 'glass card list-row fade-in';
+    row.innerHTML = `
+      <div class="em-badge">${cat.emoji}</div>
+      <div class="rinfo">
+        <h4>${cat.label}</h4>
+        <div class="meta"><span>${st.done}/${st.total} item</span><span>${st.pct}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%"></div></div>
+      </div>
+      <div class="chev">›</div>`;
+    row.onclick = ()=> openCategory(cat.key);
+    wrap.appendChild(row);
+  });
+}
+
+function openCategory(key){
+  state.currentCatKey = key;
+  const cat = CATEGORY_DEFS.find(c=>c.key===key);
+  $('#cat-detail-title').textContent = cat.emoji+' '+cat.label;
+  showView('cat-detail');
+  renderCategoryDetail();
+}
+
+function renderCategoryDetail(){
+  const key = state.currentCatKey;
+  const items = state.checklist[key]||[];
+  items.sort((a,b)=>(a.order||0)-(b.order||0));
+  const st = categoryStats(key);
+  $('#cat-detail-count').textContent = `${st.done}/${st.total} Item dicentang`;
+  $('#cat-detail-pct').textContent = st.pct+'%';
+  $('#cat-detail-fill').style.width = st.pct+'%';
+  $('#cat-total-weight').textContent = st.weight.toFixed(2)+' kg';
+  $('#cat-total-items').textContent = `${st.done} / ${st.total}`;
+
+  const wrap = $('#cat-items');
+  wrap.innerHTML='';
+  if(items.length===0){
+    wrap.innerHTML = `<div class="empty-state"><span class="em">🎒</span>Belum ada item di kategori ini.</div>`;
+    return;
+  }
+  items.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'item-row'+(item.checked?' checked':'');
+    row.draggable = true;
+    row.dataset.id = item.id;
+    row.innerHTML = `
+      <span class="drag-handle">⠿</span>
+      <div class="check-box ${item.checked?'checked':''}">${item.checked?'✓':''}</div>
+      <span class="name">${escapeHtml(item.name)}</span>
+      <span class="wt">${item.weight} kg</span>
+      <div class="row-actions">
+        <button class="btn-edit" title="Edit">✏</button>
+        <button class="btn-del" title="Hapus">🗑</button>
+      </div>`;
+    row.querySelector('.check-box').onclick = ()=>{ toggleItemChecked(key,item.id); renderCategoryDetail(); renderDashboard(); };
+    row.querySelector('.btn-edit').onclick = ()=> openItemModal(key, item.id);
+    row.querySelector('.btn-del').onclick = ()=> deleteItem(key, item.id);
+    // Drag & drop reorder
+    row.addEventListener('dragstart', e=>{ row.classList.add('dragging'); e.dataTransfer.setData('text/plain', item.id); });
+    row.addEventListener('dragend', ()=> row.classList.remove('dragging'));
+    row.addEventListener('dragover', e=> e.preventDefault());
+    row.addEventListener('drop', e=>{
+      e.preventDefault();
+      const draggedId = e.dataTransfer.getData('text/plain');
+      reorderItems(key, draggedId, item.id);
+    });
+    wrap.appendChild(row);
+  });
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function toggleItemChecked(catKey,id){
+  const item = state.checklist[catKey].find(i=>i.id===id);
+  if(!item) return;
+  item.checked = !item.checked;
+  persistAll();
+}
+
+function reorderItems(catKey, draggedId, targetId){
+  const arr = state.checklist[catKey];
+  const from = arr.findIndex(i=>i.id===draggedId);
+  const to = arr.findIndex(i=>i.id===targetId);
+  if(from<0||to<0||from===to) return;
+  const [moved] = arr.splice(from,1);
+  arr.splice(to,0,moved);
+  arr.forEach((it,i)=> it.order=i);
+  persistAll();
+  renderCategoryDetail();
+}
+
+function deleteItem(catKey,id){
+  const arr = state.checklist[catKey];
+  const idx = arr.findIndex(i=>i.id===id);
+  if(idx<0) return;
+  const [removed] = arr.splice(idx,1);
+  state.lastDeleted = { catKey, item:removed, index:idx };
+  persistAll();
+  renderCategoryDetail(); renderChecklistCategories(); renderDashboard();
+  toast(`"${removed.name}" dihapus`, 'Undo', ()=>{
+    const d = state.lastDeleted;
+    if(d){ state.checklist[d.catKey].splice(d.index,0,d.item); persistAll(); renderCategoryDetail(); renderChecklistCategories(); renderDashboard(); }
+  });
+}
+
+let modalItemMode = { catKey:null, itemId:null };
+function openItemModal(catKey,itemId){
+  modalItemMode = { catKey, itemId };
+  const isEdit = !!itemId;
+  $('#modal-item-title').textContent = isEdit? 'Edit Item' : 'Tambah Item';
+  if(isEdit){
+    const item = state.checklist[catKey].find(i=>i.id===itemId);
+    $('#modal-item-name').value = item.name;
+    $('#modal-item-weight').value = item.weight;
+  } else {
+    $('#modal-item-name').value=''; $('#modal-item-weight').value='';
+  }
+  $('#modal-item').classList.add('show');
+  setTimeout(()=>$('#modal-item-name').focus(),50);
+}
+function saveItemModal(){
+  const name = $('#modal-item-name').value.trim();
+  const weight = parseFloat($('#modal-item-weight').value)||0;
+  if(!name){ toast('Nama item tidak boleh kosong'); return; }
+  const {catKey,itemId} = modalItemMode;
+  const key = catKey || state.currentCatKey || 'tas';
+  if(itemId){
+    const item = state.checklist[key].find(i=>i.id===itemId);
+    item.name=name; item.weight=weight;
+    toast('Item diperbarui');
+  } else {
+    state.checklist[key].push({ id:uid(), name, checked:false, weight, order: state.checklist[key].length });
+    toast('Item ditambahkan');
+  }
+  persistAll();
+  $('#modal-item').classList.remove('show');
+  if(state.currentView==='cat-detail') renderCategoryDetail();
+  renderChecklistCategories(); renderDashboard();
+}
+
+/* LOGISTIK */
+function renderLogistik(){
+  const {days,nights} = calcDaysNights(state.trip.tglBerangkat, state.trip.tglPulang);
+  $('#logi-days').textContent = `${days||0} Hari ${nights||0} Malam`;
+  $('#logi-people').textContent = (state.trip.jumlahPendaki||0)+' Orang';
+
+  const wrap = $('#logi-list');
+  wrap.innerHTML='';
+  if(state.logistik.length===0){
+    wrap.innerHTML = `<div class="empty-state"><span class="em">🍜</span>Belum ada data logistik.</div>`;
+  }
+  state.logistik.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'item-row'+(item.checked?' checked':'');
+    row.innerHTML = `
+      <div class="check-box ${item.checked?'checked':''}">${item.checked?'✓':''}</div>
+      <span class="name">${escapeHtml(item.name)}</span>
+      <span class="wt">${item.qty} ${escapeHtml(item.unit)}</span>
+      <div class="row-actions">
+        <button class="btn-edit" title="Edit">✏</button>
+        <button class="btn-del" title="Hapus">🗑</button>
+      </div>`;
+    row.querySelector('.check-box').onclick=()=>{ item.checked=!item.checked; persistAll(); renderLogistik(); };
+    row.querySelector('.btn-edit').onclick=()=> openLogiModal(item.id);
+    row.querySelector('.btn-del').onclick=()=>{
+      const idx = state.logistik.findIndex(i=>i.id===item.id);
+      const [removed] = state.logistik.splice(idx,1);
+      persistAll(); renderLogistik();
+      toast(`"${removed.name}" dihapus`,'Undo',()=>{ state.logistik.splice(idx,0,removed); persistAll(); renderLogistik(); });
+    };
+    wrap.appendChild(row);
+  });
+}
+let modalLogiId=null;
+function openLogiModal(id){
+  modalLogiId=id;
+  if(id){
+    const item = state.logistik.find(i=>i.id===id);
+    $('#modal-logi-name').value=item.name; $('#modal-logi-qty').value=item.qty; $('#modal-logi-unit').value=item.unit;
+  } else { $('#modal-logi-name').value=''; $('#modal-logi-qty').value=''; $('#modal-logi-unit').value=''; }
+  $('#modal-logi').classList.add('show');
+}
+function saveLogiModal(){
+  const name = $('#modal-logi-name').value.trim();
+  const qty = parseFloat($('#modal-logi-qty').value)||0;
+  const unit = $('#modal-logi-unit').value.trim()||'pcs';
+  if(!name){ toast('Nama barang tidak boleh kosong'); return; }
+  if(modalLogiId){
+    const item = state.logistik.find(i=>i.id===modalLogiId);
+    item.name=name; item.qty=qty; item.unit=unit;
+  } else {
+    state.logistik.push({ id:uid(), name, qty, unit, checked:false });
+  }
+  persistAll();
+  $('#modal-logi').classList.remove('show');
+  renderLogistik();
+  toast('Logistik disimpan');
+}
+function recalcLogistik(){
+  const {days} = calcDaysNights(state.trip.tglBerangkat, state.trip.tglPulang);
+  const people = Number(state.trip.jumlahPendaki)||1;
+  state.logistik = generateLogistik(days||1, people);
+  persistAll();
+  renderLogistik();
+  toast('Logistik dihitung ulang');
+}
+
+/* CATATAN */
+function renderCatatan(){
+  $('#note-basecamp').value = state.notes.basecamp||'';
+  $('#note-sar').value = state.notes.sar||'';
+  $('#note-teman').value = state.notes.teman||'';
+  $('#note-catatan').value = state.notes.catatan||'';
+  const wrap = $('#pre-departure-list');
+  wrap.innerHTML='';
+  state.predep.forEach((txt,i)=>{
+    const row = document.createElement('div');
+    row.className='item-row';
+    row.innerHTML = `<div class="check-box" data-i="${i}">​</div><span class="name">${escapeHtml(txt)}</span>`;
+    wrap.appendChild(row);
+    const cb = row.querySelector('.check-box');
+    cb.onclick = ()=>{ cb.classList.toggle('checked'); cb.textContent = cb.classList.contains('checked')?'✓':''; };
+  });
+}
+function saveNotes(){
+  state.notes.basecamp = $('#note-basecamp').value;
+  state.notes.sar = $('#note-sar').value;
+  state.notes.teman = $('#note-teman').value;
+  state.notes.catatan = $('#note-catatan').value;
+  persistAll();
+  toast('Catatan tersimpan 💾');
+}
+
+/* STATISTIK */
+function renderStatistik(){
+  const stats = computeChecklistStats();
+  const w = computeWeight();
+  $('#stat-pct').textContent = stats.pct+'%';
+  $('#stat-done-n').textContent = stats.done;
+  $('#stat-remain-n').textContent = stats.remain;
+  $('#stat-weight').textContent = w.totalWeight+' kg';
+  $('#stat-max').textContent = w.maxWeight+' kg';
+  const donut = $('#stat-donut');
+  donut.style.background = `conic-gradient(var(--success) ${stats.pct*3.6}deg, rgba(0,0,0,0.08) 0deg)`;
+
+  const bars = $('#stat-cat-bars');
+  bars.innerHTML='';
+  CATEGORY_DEFS.forEach(cat=>{
+    const st = categoryStats(cat.key);
+    const row = document.createElement('div');
+    row.style.marginBottom='12px';
+    row.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;"><span>${cat.emoji} ${cat.label}</span><span>${st.pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%"></div></div>`;
+    bars.appendChild(row);
+  });
+}
+
+/* PROFIL */
+function renderProfilForm(){
+  const t = state.trip;
+  $('#p-nama').value=t.nama||''; $('#p-hp').value=t.hp||''; $('#p-emergency').value=t.emergency||'';
+  $('#p-berat-badan').value=t.beratBadan||''; $('#p-gender').value=t.gender||'L';
+  $('#p-gunung').value=t.gunung||''; $('#p-jalur').value=t.jalur||'';
+  $('#p-tgl-berangkat').value=t.tglBerangkat||''; $('#p-tgl-pulang').value=t.tglPulang||'';
+  $('#p-jumlah-pendaki').value=t.jumlahPendaki||1; $('#p-transportasi').value=t.transportasi||'';
+  $('#p-cuaca').value=t.cuaca||'cerah'; $('#p-camping').checked=!!t.camping; $('#p-catatan').value=t.catatan||'';
+}
+
+function saveProfil(){
+  const t = state.trip;
+  t.nama=$('#p-nama').value.trim(); t.hp=$('#p-hp').value.trim(); t.emergency=$('#p-emergency').value.trim();
+  t.beratBadan=parseFloat($('#p-berat-badan').value)||0; t.gender=$('#p-gender').value;
+  t.gunung=$('#p-gunung').value.trim(); t.jalur=$('#p-jalur').value.trim();
+  t.tglBerangkat=$('#p-tgl-berangkat').value; t.tglPulang=$('#p-tgl-pulang').value;
+  t.jumlahPendaki=parseInt($('#p-jumlah-pendaki').value)||1; t.transportasi=$('#p-transportasi').value.trim();
+  const prevCuaca = t.cuaca; const prevCamping = t.camping;
+  t.cuaca=$('#p-cuaca').value; t.camping=$('#p-camping').checked; t.catatan=$('#p-catatan').value;
+
+  persistAll();
+
+  // Auto recalc logistik on save
+  recalcLogistik();
+
+  // Weather auto-recommendation
+  if(t.cuaca==='hujan'){
+    applyWeatherRecommendation();
+  }
+  // Camping auto add
+  if(t.camping){
+    applyCampingChecklist();
+  }
+
+  toast('Data pendakian tersimpan ✅');
+  renderDashboard();
+}
+
+function ensureItemExists(catKey, name, weight){
+  const arr = state.checklist[catKey];
+  let item = arr.find(i=>i.name.toLowerCase()===name.toLowerCase());
+  if(!item){
+    item = { id:uid(), name, checked:false, weight: weight||0.2, order:arr.length };
+    arr.push(item);
+  }
+  return item;
+}
+
+function applyWeatherRecommendation(){
+  const targets = [
+    {cat:'tas', name:'Rain Cover', weight:0.25},
+    {cat:'tas', name:'Dry Bag', weight:0.3},
+    {cat:'pakaian', name:'Jas Hujan', weight:0.3},
+    {cat:'tas', name:'Sarung Tas', weight:0.15}
+  ];
+  targets.forEach(t=>{
+    const item = ensureItemExists(t.cat, t.name, t.weight);
+    item.checked = true;
+  });
+  persistAll();
+  toast('🌧 Cuaca hujan: Rain Cover, Dry Bag, Jas Hujan & Sarung Tas ditambahkan otomatis');
+}
+
+function applyCampingChecklist(){
+  const targets = ['Tenda','Sleeping Bag','Matras','Kompor'];
+  targets.forEach(name=>{
+    const cat = name==='Kompor' ? 'memasak' : 'shelter';
+    const item = ensureItemExists(cat, name, DEFAULT_WEIGHTS[name]||0.5);
+    item.checked = true;
+  });
+  persistAll();
+  toast('🏕 Camping aktif: Tenda, Sleeping Bag, Matras & Kompor otomatis dicentang');
+}
+
+/* ---------------------------------------------------------------
+   EXPORT / IMPORT
+--------------------------------------------------------------- */
+function exportJSON(){
+  const payload = { trip:state.trip, checklist:state.checklist, logistik:state.logistik, notes:state.notes, exportedAt:new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download = `checklistdulu-${(state.trip.gunung||'trip').replace(/\s+/g,'-').toLowerCase()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('Data berhasil di-export 📦');
+}
+function importJSON(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data.trip) state.trip = Object.assign(state.trip, data.trip);
+      if(data.checklist) state.checklist = data.checklist;
+      if(data.logistik) state.logistik = data.logistik;
+      if(data.notes) state.notes = Object.assign(state.notes, data.notes);
+      persistAll();
+      renderDashboard(); renderChecklistCategories(); renderLogistik(); renderCatatan(); renderProfilForm();
+      toast('Import berhasil ✅');
+    }catch(err){
+      toast('File JSON tidak valid');
+    }
+  };
+  reader.readAsText(file);
+}
+function exportPDF(){
+  toast('Menyiapkan mode cetak... 🖨');
+  setTimeout(()=> window.print(), 400);
+}
+
+function resetAll(){
+  if(!confirm('Yakin ingin menghapus SEMUA data ChecklistDulu di perangkat ini?')) return;
+  Object.values(LS_KEYS).forEach(k=> localStorage.removeItem(k));
+  location.reload();
+}
+
+/* ---------------------------------------------------------------
+   6. EVENT BINDINGS
+--------------------------------------------------------------- */
+function toggleTheme(){
+  state.theme = state.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  localStorage.setItem(LS_KEYS.theme, JSON.stringify(state.theme));
+  $all('#btn-theme,#landing-theme-btn').forEach(b=> b.textContent = state.theme==='dark' ? '☀️' : '🌙');
+}
+
+function bindEvents(){
+  $('#btn-mulai').onclick = goToApp;
+  $('#btn-demo').onclick = ()=>{ goToApp(); };
+  $('#btn-back-landing').onclick = backToLanding;
+  $('#landing-theme-btn').onclick = toggleTheme;
+  $('#btn-theme').onclick = toggleTheme;
+
+  $all('.nav-item').forEach(btn=> btn.onclick = ()=> showView(btn.dataset.target));
+  $all('.nav-view-back').forEach(btn=> btn.onclick = ()=> showView(btn.dataset.target));
+  $all('.btn-nav-quick').forEach(btn=> btn.onclick = ()=> showView(btn.dataset.target));
+  $('#btn-fab').onclick = ()=> openCmdk();
+
+  $('#btn-back-catlist').onclick = ()=> showView('checklist');
+  $('#btn-edit-profil').onclick = ()=> showView('profil');
+
+  $('#btn-cmdk-open').onclick = openCmdk;
+
+  // Checklist list filters
+  $all('.pill[data-filter]').forEach(p=> p.onclick = ()=>{
+    $all('.pill[data-filter]').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active'); state.filter = p.dataset.filter; renderChecklistCategories();
+  });
+  $('#btn-search-toggle').onclick = ()=>{
+    const bar = $('#search-bar-wrap');
+    const visible = bar.style.display!=='none';
+    bar.style.display = visible ? 'none':'flex';
+    if(!visible) $('#global-search').focus(); else { state.searchQuery=''; $('#global-search').value=''; renderChecklistCategories(); }
+  };
+  $('#global-search').oninput = e=>{ state.searchQuery = e.target.value; renderChecklistCategories(); };
+  $('#btn-quick-check-all').onclick = ()=>{
+    Object.keys(state.checklist).forEach(k=> state.checklist[k].forEach(i=> i.checked=true));
+    persistAll(); renderChecklistCategories(); renderDashboard();
+    toast('Semua item dicentang ✅');
+  };
+
+  // Category detail
+  $('#btn-cat-reset').onclick = ()=>{
+    const key = state.currentCatKey;
+    state.checklist[key].forEach(i=> i.checked=false);
+    persistAll(); renderCategoryDetail(); renderChecklistCategories(); renderDashboard();
+    toast('Kategori direset ↺');
+  };
+  $('#btn-add-item-detail').onclick = ()=> openItemModal(state.currentCatKey, null);
+  $('#btn-check-all-detail').onclick = ()=>{
+    state.checklist[state.currentCatKey].forEach(i=> i.checked=true);
+    persistAll(); renderCategoryDetail(); renderChecklistCategories(); renderDashboard();
+  };
+
+  // Modal item
+  $('#modal-item-cancel').onclick = ()=> $('#modal-item').classList.remove('show');
+  $('#modal-item-save').onclick = saveItemModal;
+  $('#modal-item').addEventListener('click', e=>{ if(e.target.id==='modal-item') $('#modal-item').classList.remove('show'); });
+
+  // Logistik
+  $('#btn-logistik-recalc').onclick = recalcLogistik;
+  $('#btn-add-logi').onclick = ()=> openLogiModal(null);
+  $('#modal-logi-cancel').onclick = ()=> $('#modal-logi').classList.remove('show');
+  $('#modal-logi-save').onclick = saveLogiModal;
+  $('#modal-logi').addEventListener('click', e=>{ if(e.target.id==='modal-logi') $('#modal-logi').classList.remove('show'); });
+
+  // Catatan
+  $('#btn-save-notes').onclick = saveNotes;
+
+  // Profil
+  $('#btn-save-profil').onclick = saveProfil;
+  $('#btn-simpan-profil').onclick = saveProfil;
+  $('#btn-export-json').onclick = exportJSON;
+  $('#btn-export-pdf-profil').onclick = exportPDF;
+  $('#qa-export-pdf').onclick = exportPDF;
+  $('#btn-import-json').onclick = ()=> $('#import-file-input').click();
+  $('#import-file-input').onchange = e=>{ if(e.target.files[0]) importJSON(e.target.files[0]); };
+  $('#qa-import').onclick = ()=> { showView('profil'); setTimeout(()=>$('#import-file-input').click(),200); };
+  $('#btn-reset-all').onclick = resetAll;
+  $('#qa-tambah').onclick = ()=> { showView('checklist'); };
+
+  // Statistik
+  $('#btn-stat-export').onclick = exportPDF;
+
+  // Congrats modal
+  $('#modal-congrats-close').onclick = ()=> $('#modal-congrats').classList.remove('show');
+
+  // Back to top
+  window.addEventListener('scroll', ()=>{
+    $('#back-to-top').classList.toggle('show', window.scrollY>400);
+  });
+  $('#back-to-top').onclick = ()=> window.scrollTo({top:0,behavior:'smooth'});
+  $('#back-to-top').textContent='↑';
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdk(); }
+    if(e.key==='Escape'){ closeCmdk(); $all('.modal-overlay.show').forEach(m=>m.classList.remove('show')); }
+    if(e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA' && state.currentView==='checklist'){
+      e.preventDefault(); $('#btn-search-toggle').click();
+    }
+  });
+}
+
+/* ---------------------------------------------------------------
+   7. COMMAND PALETTE
+--------------------------------------------------------------- */
+const CMDK_ACTIONS = [
+  { label:'🏠 Buka Dashboard', run:()=> showView('dashboard') },
+  { label:'📋 Buka Checklist Peralatan', run:()=> showView('checklist') },
+  { label:'🍜 Buka Logistik', run:()=> showView('logistik') },
+  { label:'📝 Buka Catatan Perjalanan', run:()=> showView('catatan') },
+  { label:'📊 Buka Statistik', run:()=> showView('statistik') },
+  { label:'👤 Buka Profil & Data Pendakian', run:()=> showView('profil') },
+  { label:'🌙 Toggle Dark Mode', run: toggleTheme },
+  { label:'⬇ Export JSON', run: exportJSON },
+  { label:'🖨 Export / Print PDF', run: exportPDF },
+  { label:'🔄 Hitung Ulang Logistik', run: recalcLogistik },
+  { label:'✅ Centang Semua Checklist', run:()=>{ Object.keys(state.checklist).forEach(k=> state.checklist[k].forEach(i=>i.checked=true)); persistAll(); renderChecklistCategories(); renderDashboard(); } },
+  { label:'↺ Reset Semua Data', run: resetAll }
+];
+let cmdkSelected = 0;
+function openCmdk(){
+  $('#cmdk-overlay').classList.add('show');
+  $('#cmdk-input').value='';
+  renderCmdkList('');
+  setTimeout(()=>$('#cmdk-input').focus(),50);
+}
+function closeCmdk(){ $('#cmdk-overlay').classList.remove('show'); }
+function renderCmdkList(q){
+  const list = $('#cmdk-list');
+  list.innerHTML='';
+  const filtered = CMDK_ACTIONS.filter(a=> a.label.toLowerCase().includes(q.toLowerCase()));
+  cmdkSelected = 0;
+  if(filtered.length===0){ list.innerHTML = `<div class="cmdk-item">Tidak ada perintah cocok</div>`; return; }
+  filtered.forEach((action,i)=>{
+    const el = document.createElement('div');
+    el.className = 'cmdk-item'+(i===0?' sel':'');
+    el.textContent = action.label;
+    el.onclick = ()=>{ action.run(); closeCmdk(); };
+    list.appendChild(el);
+  });
+}
+function bindCmdk(){
+  $('#cmdk-input').oninput = e=> renderCmdkList(e.target.value);
+  $('#cmdk-overlay').addEventListener('click', e=>{ if(e.target.id==='cmdk-overlay') closeCmdk(); });
+  $('#cmdk-input').addEventListener('keydown', e=>{
+    const items = $all('.cmdk-item');
+    if(e.key==='ArrowDown'){ e.preventDefault(); cmdkSelected=Math.min(items.length-1,cmdkSelected+1); items.forEach((it,i)=>it.classList.toggle('sel',i===cmdkSelected)); }
+    if(e.key==='ArrowUp'){ e.preventDefault(); cmdkSelected=Math.max(0,cmdkSelected-1); items.forEach((it,i)=>it.classList.toggle('sel',i===cmdkSelected)); }
+    if(e.key==='Enter'){ items[cmdkSelected] && items[cmdkSelected].click(); }
+  });
+}
+
+/* ---------------------------------------------------------------
+   8. PWA — Manifest via Blob + Service Worker
+--------------------------------------------------------------- */
+function setupPWA(){
+  try{
+    const manifest = {
+      name:'ChecklistDulu', short_name:'ChecklistDulu',
+      start_url:'.', display:'standalone', background_color:'#EAF6EC', theme_color:'#2E7D32',
+      description:'Checklist perlengkapan & logistik pendakian',
+      icons:[{ src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%232E7D32"/><text x="50" y="65" font-size="55" text-anchor="middle">🏔️</text></svg>'), sizes:'100x100', type:'image/svg+xml' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel='manifest'; link.href=url;
+    document.head.appendChild(link);
+  }catch(e){ console.warn('Manifest setup gagal', e); }
+
+  // Service worker: best-effort. Blob-based SW registration may be blocked by
+  // browser scope security rules on some setups; fail silently if so.
+  if('serviceWorker' in navigator){
+    try{
+      const swCode = `
+        const CACHE='checklistdulu-v1';
+        self.addEventListener('install', e=>{ self.skipWaiting(); });
+        self.addEventListener('activate', e=>{ self.clients.claim(); });
+        self.addEventListener('fetch', e=>{
+          e.respondWith(
+            caches.match(e.request).then(cached=> cached || fetch(e.request).then(res=>{
+              const resClone = res.clone();
+              caches.open(CACHE).then(c=> c.put(e.request, resClone));
+              return res;
+            }).catch(()=> cached))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], {type:'text/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(err=>{
+        console.info('Service worker (offline mode) tidak tersedia di lingkungan ini:', err.message);
+      });
+    }catch(e){ console.info('PWA offline mode dilewati:', e.message); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   9. INIT
+--------------------------------------------------------------- */
+function init(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $all('#btn-theme,#landing-theme-btn').forEach(b=> b.textContent = state.theme==='dark' ? '☀️' : '🌙');
+  bindEvents();
+  bindCmdk();
+  setupPWA();
+  renderDashboard();
+
+  setTimeout(()=>{ $('#splash').classList.add('hide'); }, 900);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
